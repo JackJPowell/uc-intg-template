@@ -1,6 +1,5 @@
 # Docker Compose for development with the UC Core Simulator
 # TODO: Update the name and hostname for your integration
-version: '3.4'
 name: integration-template
 
 services:

@@ -19,7 +19,7 @@ urls.Repository = "https://github.com/yourusername/uc-intg-yourdevice"
 dependencies = [
     # Core dependencies
     "ucapi==0.7.0",
-    "ucapi-framework==1.9.8",
+    "ucapi-framework==1.9.11",
     "pyee>=9.0",
     
     # Discovery protocols
@@ -27,3 +27,7 @@ dependencies = [
     # TODO: Add your device-specific library here
     # "your-device-library==1.0.0",
 ]
+
+[dependency-groups]
+dev = ["pylint", "flake8-docstrings", "flake8", "black", "isort"]
+build = ["pyinstaller>=6,<7", "pip-licenses"]

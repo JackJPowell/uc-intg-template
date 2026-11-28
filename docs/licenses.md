@@ -4,22 +4,20 @@ To generate the license overview file for remote-ui, [pip-licenses](https://pypi
 to extract the license information in JSON format. The output JSON is then transformed in a Markdown file with a
 custom script.
 
-Create a virtual environment for pip-licenses, since it operates on the packages installed with pip:
-```shell
-python3 -m venv env
-source env/bin/activate
-pip3 install -r requirements.txt
-```
-Exit `venv` with `deactivate`.
+Use the committed dependency baseline and the packaging-only license tool:
 
-Gather licenses:
 ```shell
-pip-licenses --python ./env/bin/python \
+uv sync --no-dev --group build
+uv run --no-dev --group build pip-licenses --python .venv/bin/python \
   --with-description --with-urls \
   --with-license-file --no-license-path \
   --with-notice-file \
+  --ignore-packages pip-licenses prettytable pyinstaller pyinstaller-hooks-contrib packaging altgraph setuptools pefile pywin32-ctypes \
   --format=json > licenses.json
 ```
+
+The exclusions omit packaging tools from the runtime license overview. Restore the
+default development environment afterwards with `uv sync`.
 
 Transform:
 ```shell

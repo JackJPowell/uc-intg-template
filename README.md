@@ -27,33 +27,55 @@ A template repository for creating [Unfolded Circle Remote Two/3](https://www.un
 │   └── setup.py             # Setup flow and user configuration
 ├── config/                  # Runtime configuration storage
 ├── Dockerfile               # Container build configuration
-└── requirements.txt         # Python dependencies
+├── pyproject.toml           # Python dependencies and tool groups
+└── uv.lock                  # Preferred dependency baseline
 ```
 
 ## Development
 
 ### Prerequisites
 
-- Python 3.11+
+- Python 3.14 for development and builds (the application declares Python 3.11+)
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) (latest; CI and Docker also use latest)
 - Docker (optional, for containerized deployment)
 
 ### Local Development
 
-1. Create a virtual environment:
+1. Install runtime and development dependencies:
    ```bash
-   python3 -m venv venv
-   source venv/bin/activate
+   uv sync
    ```
 
-2. Install dependencies:
+2. Enable the tag version check once per clone:
    ```bash
-   pip install -r requirements.txt
+   bash setup.sh
    ```
 
 3. Run the integration:
    ```bash
-   python intg-template/driver.py
+   uv run python intg-template/driver.py
    ```
+
+Declare runtime dependencies with `uv add LIBRARY` and development tools with
+`uv add --dev TOOL`. Commit both `pyproject.toml` and `uv.lock`. Build tools live in
+the separate `build` group. See [code guidelines](docs/code_guidelines.md) for lint commands.
+
+`uv sync`, `uv run`, and `uv lock` automatically refresh stale lockfile metadata,
+including version-only changes. Existing compatible pins remain preferred; use
+`uv lock --upgrade-package PACKAGE` for deliberate upgrades. CI and Docker may
+refresh their own lockfile copies without committing them back. Keep the committed
+lockfile current to reduce differences between separately resolved builds.
+
+The existing development container and Core Simulator can be started with:
+
+```bash
+docker compose -f dev/docker-compose.yml up --build
+```
+
+It retains nodemon reload and the `/app` source mount; dependencies are installed
+at image build time in `/opt/venv` outside that mount. Rebuild after dependency
+changes. Update `.python-version` and both existing Docker base images together
+when changing Python versions.
 
 ### Environment Variables
 
@@ -72,6 +94,34 @@ A template repository for creating [Unfolded Circle Remote Two/3](https://www.un
 1. Build the integration package (tar.gz file)
 2. Upload via the Remote's web configurator under Integrations
 3. Configure your device through the setup wizard
+
+### Releases
+
+Update `driver.json`, `[project].version` in `pyproject.toml`, and `CHANGELOG.md`
+(with a `## vX.Y.Z` heading, optionally followed by a date), then run `uv lock` and commit the changes. Push a
+`vX.Y.Z` tag at that commit, or run **Build & Release** manually with `X.Y.Z`
+(without `v`) on the matching commit. The hook checks the tagged commit, and CI
+checks the checked-out release metadata. No release-please workflow is used.
+
+The workflow builds natively on `ubuntu-22.04-arm` (glibc 2.35) with Python 3.14:
+
+```bash
+uv run --no-dev --group build pyinstaller --clean --onedir \
+  --name intg-your_device_driver --collect-all zeroconf intg-template/driver.py
+```
+
+It packages `uc-intg-<driver_id>-<version>-aarch64.tar.gz` with `driver.json` and
+`bin/driver` plus `bin/_internal/` directly at the archive root. The installer hash
+file uses `sha256  <digest>  <archive>`. Docker builds for `linux/amd64` and
+`linux/arm64` run concurrently, publishing to the existing GHCR destination with
+`latest` and `vX.Y.Z` tags for both tag and manual releases. The public, non-draft,
+non-prerelease GitHub release waits for both builds and uses that version's changelog.
+
+uv intentionally tracks the latest release in CI and Docker; independently started
+builds may therefore use different tool versions. The lockfile remains committed.
+Before accepting a release, run ARM64 CI, inspect the interpreter, bootloader and
+native libraries against the glibc baseline, verify both Docker architectures, and
+test on a device with glibc 2.38. A local x86_64 build does not establish device compatibility.
 
 ### Docker
 

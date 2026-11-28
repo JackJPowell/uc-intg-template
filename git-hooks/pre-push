@@ -1,20 +1,22 @@
 #!/bin/bash
 set -e
 
-# Parse JSON with jq, parse TOML with grep/sed
+# Read metadata from the commit being pushed, including annotated tags.
 get_driver_version() {
-  jq -r '.version' driver.json
+  git show "${local_sha}:driver.json" | jq -er '.version'
 }
 
 get_pyproject_version() {
-  # Assumes pyproject.toml has a line like: version = "1.2.3"
-  grep -E '^\s*version\s*=' pyproject.toml | head -n 1 | sed -E 's/.*=\s*"([^"]+)".*/\1/'
+  git show "${local_sha}:pyproject.toml" | sed -nE 's/^version[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p'
 }
 
-while read local_ref local_sha remote_ref remote_sha
+while read -r local_ref local_sha remote_ref remote_sha
 do
-  if [[ "$local_ref" =~ ^refs/tags/ ]]; then
-    tag_name="${local_ref#refs/tags/}"
+  if [[ "$local_sha" =~ ^0+$ ]]; then
+    continue # Tag deletion has no commit to validate.
+  fi
+  if [[ "$remote_ref" =~ ^refs/tags/ ]]; then
+    tag_name="${remote_ref#refs/tags/}"
 
     driver_version=$(get_driver_version)
     pyproject_version=$(get_pyproject_version)
