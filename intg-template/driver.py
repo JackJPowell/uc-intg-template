@@ -14,15 +14,16 @@ import asyncio
 import logging
 import os
 
+from ucapi_framework import BaseConfigManager, BaseIntegrationDriver, get_config_path
+
 from const import DeviceConfig
 from device import Device
 from discover import DeviceDiscovery
 from media_player import DeviceMediaPlayer
 from setup import DeviceSetupFlow
-from ucapi_framework import BaseConfigManager, BaseIntegrationDriver, get_config_path
 
 
-async def main():
+async def main() -> None:
     """Start the Remote Two integration driver."""
     logging.basicConfig()
 
@@ -36,9 +37,9 @@ async def main():
     # Initialize the integration driver
     # TODO: Add additional entity classes if your device supports them
     # Available entity types: MediaPlayer, Remote, Light, Switch, Climate, etc.
-    driver = BaseIntegrationDriver(
+    driver: BaseIntegrationDriver[Device, DeviceConfig] = BaseIntegrationDriver(
         device_class=Device,
-        entity_classes=[DeviceMediaPlayer],  # type: ignore[arg-type]
+        entity_classes=[DeviceMediaPlayer],
     )
 
     # Configure the device config manager

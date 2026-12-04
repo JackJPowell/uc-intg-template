@@ -13,13 +13,15 @@ import logging
 from asyncio import AbstractEventLoop
 from typing import Any
 
-from const import DeviceConfig
 from ucapi import media_player
 from ucapi_framework import (
     BaseConfigManager,
+    BaseIntegrationDriver,
     StatelessHTTPDevice,
 )
 from ucapi_framework.helpers import MediaPlayerAttributes
+
+from const import DeviceConfig
 
 _LOG = logging.getLogger(__name__)
 
@@ -42,7 +44,7 @@ class Device(StatelessHTTPDevice):
         device_config: DeviceConfig,
         loop: AbstractEventLoop | None,
         config_manager: BaseConfigManager | None = None,
-        driver=None,
+        driver: BaseIntegrationDriver | None = None,
     ) -> None:
         """
         Initialize the device.
@@ -132,9 +134,7 @@ class Device(StatelessHTTPDevice):
 
         :raises: Exception if connection verification fails
         """
-        _LOG.debug(
-            "[%s] Verifying connection to device at %s", self.log_id, self.address
-        )
+        _LOG.debug("[%s] Verifying connection to device at %s", self.log_id, self.address)
 
         try:
             # TODO: Implement connection verification
@@ -148,9 +148,7 @@ class Device(StatelessHTTPDevice):
             # state = await self._client.get_power_state()
             # self._power_state = media_player.States(state)
 
-            _LOG.debug(
-                "[%s] Connection verified, state: %s", self.log_id, self.state
-            )
+            _LOG.debug("[%s] Connection verified, state: %s", self.log_id, self.state)
 
         except Exception as err:
             _LOG.error("[%s] Connection verification failed: %s", self.log_id, err)
@@ -229,4 +227,3 @@ class Device(StatelessHTTPDevice):
         #         self.push_update()
         #     case _:
         #         _LOG.warning("Unknown command: %s", command)
-

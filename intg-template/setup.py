@@ -12,9 +12,10 @@ TODO: Customize the setup form fields and validation for your device.
 import logging
 from typing import Any
 
-from const import DeviceConfig
 from ucapi import IntegrationSetupError, RequestUserInput, SetupError
 from ucapi_framework import BaseSetupFlow
+
+from const import DeviceConfig
 
 _LOG = logging.getLogger(__name__)
 
@@ -96,9 +97,7 @@ class DeviceSetupFlow(BaseSetupFlow[DeviceConfig]):
             ],
         )
 
-    async def query_device(
-        self, input_values: dict[str, Any]
-    ) -> DeviceConfig | SetupError | RequestUserInput:
+    async def query_device(self, input_values: dict[str, Any]) -> DeviceConfig | SetupError | RequestUserInput:
         """
         Create device configuration from user input.
 

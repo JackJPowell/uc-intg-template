@@ -56,9 +56,11 @@ A template repository for creating [Unfolded Circle Remote Two/3](https://www.un
    uv run python intg-template/driver.py
    ```
 
-Declare runtime dependencies with `uv add LIBRARY` and development tools with
-`uv add --dev TOOL`. Commit both `pyproject.toml` and `uv.lock`. Build tools live in
-the separate `build` group. See [code guidelines](docs/code_guidelines.md) for lint commands.
+Declare runtime dependencies with `uv add LIBRARY` and tooling with
+`uv add --group test TOOL`, `uv add --group lint TOOL`, or `uv add --group typing TOOL`.
+Commit both `pyproject.toml` and `uv.lock`. The `dev` group includes these groups
+and `build`; `build` retains `pip-licenses` for license generation.
+See [code guidelines](docs/code_guidelines.md) for tool commands.
 
 `uv sync`, `uv run`, and `uv lock` automatically refresh stale lockfile metadata,
 including version-only changes. Existing compatible pins remain preferred; use
@@ -136,6 +138,17 @@ docker run -d \
 
 ### Docker Compose
 
+Both images and the development reload command explicitly use
+`/opt/venv/bin/python`, so a persisted `PATH` cannot select a different Python.
+After upgrading an existing deployment, remove any persisted custom startup
+command to use the image default, or replace it with
+`/opt/venv/bin/python -u intg-template/driver.py` (keep any application arguments).
+For Compose, the equivalent override is
+`command: ["/opt/venv/bin/python", "-u", "intg-template/driver.py"]`.
+Recreate the container with its existing configuration volume mounted at `/config`;
+retain the same host directory or named volume and do not delete it (avoid
+`docker compose down -v`). Keep existing ports and other deployment settings.
+
 ```yaml
 services:
   uc-intg-yourdevice:
@@ -156,9 +169,7 @@ The template includes a Media Player entity. To add additional entity types:
 1. Create a new entity file (e.g., `light.py`, `switch.py`, `climate.py`)
 2. Import and add the entity class to `driver.py`:
    ```python
-   driver = BaseIntegrationDriver(
-       device_class=Device, entity_classes=[DeviceMediaPlayer, DeviceLight]
-   )
+   driver = BaseIntegrationDriver(device_class=Device, entity_classes=[DeviceMediaPlayer, DeviceLight])
    ```
 
 ### Implementing Device Communication

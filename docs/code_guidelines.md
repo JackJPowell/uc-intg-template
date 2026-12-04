@@ -1,14 +1,13 @@
 # Code Style
 
 - Code line length: 120
-- Use double quotes as default (don't mix and match for simple quoting, checked with pylint).
-- Configuration:
-    - `.pylint.rc` for pylint
-    - `setup.cfg` for flake8 and isort
+- Use double quotes by default.
+- Ruff, mypy, and pytest settings live in `pyproject.toml` and follow uc-intg-demo.
+- Tool checks target Python 3.11, the minimum supported version; development and builds use Python 3.14.
 
 ## Tooling
 
-Install all code linting tools:
+Install the default development environment, including test, lint, typing, and build tools:
 
 ```shell
 uv sync
@@ -16,35 +15,32 @@ uv sync
 
 ### Verify
 
-Run the existing code checks on a local developer machine:
+Run the code checks on a local developer machine:
 
 > **Note:** Replace `intg-template` with your integration folder name.
 
 ```shell
-uv run python -m pylint intg-template
-uv run python -m flake8 intg-template --count --show-source --statistics
-uv run python -m isort intg-template/. --check --verbose
-uv run python -m black intg-template --check --verbose --line-length 120
+uv run ruff check intg-template
+uv run mypy
+uv run pytest
 ```
 
-Linting integration in PyCharm/IntelliJ IDEA:
-1. Install plugin [Pylint](https://plugins.jetbrains.com/plugin/11084-pylint)
-2. Open Pylint window and run a scan: `Check Module` or `Check Current File`
+When renaming the integration folder, update its paths in `pyproject.toml` too.
+Add tests under `tests/`; pytest adds the integration folder to its import path.
+The template does not yet include a test suite.
+
+Mypy checks function annotations and bodies, including source from the pinned UC
+libraries that lack `py.typed` markers. Annotate new integration code accordingly.
 
 ### Format Code
 ```shell
-uv run python -m black intg-template --line-length 120
+uv run ruff format intg-template
 ```
 
-PyCharm/IntelliJ IDEA integration:
-1. Go to `Preferences or Settings -> Tools -> Black`
-2. Configure:
-- Python interpreter
-- Use Black formatter: `On code reformat` & optionally `On save`
-- Arguments: `--line-length 120`
+Configure your editor to use Ruff for formatting and import sorting.
 
 ### Sort Imports
 
 ```shell
-uv run python -m isort intg-template/.
+uv run ruff check --select I --fix intg-template
 ```

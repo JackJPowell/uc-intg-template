@@ -9,6 +9,7 @@ WORKDIR /app
 
 COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --no-dev --no-install-project
+RUN /opt/venv/bin/python -c "import ucapi, ucapi_framework, pyee"
 RUN mkdir /config
 
 COPY . .
@@ -26,4 +27,4 @@ ENV UC_CONFIG_HOME="/config"
 LABEL org.opencontainers.image.source="https://github.com/yourusername/uc-intg-yourdevice"
 
 # TODO: Update the path if you rename the intg-template folder
-CMD ["python3", "-u", "intg-template/driver.py"]
+CMD ["/opt/venv/bin/python", "-u", "intg-template/driver.py"]

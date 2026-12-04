@@ -7,16 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
-_Changes in the next release_
-
 ---
 
 ## v0.1.0 - 2025-12-03
 ### Added
-- Initial template release based on ucapi-framework.
-- Media player entity template with common features.
-- Device communication template with connection management.
-- Setup flow with manual device entry.
-- mDNS device discovery template.
-- Docker and Docker Compose configurations.
-- Development environment with core-simulator.
+- Initial template release

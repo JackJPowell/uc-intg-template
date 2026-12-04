@@ -13,12 +13,12 @@ import logging
 from typing import Any
 
 import ucapi
-from ucapi import media_player, EntityTypes
-from ucapi.media_player import DeviceClasses, Attributes
+from ucapi import EntityTypes, media_player
+from ucapi.media_player import Attributes, DeviceClasses
+from ucapi_framework import MediaPlayerEntity, create_entity_id
 
 import device
 from const import DeviceConfig
-from ucapi_framework import create_entity_id, MediaPlayerEntity
 
 _LOG = logging.getLogger(__name__)
 
