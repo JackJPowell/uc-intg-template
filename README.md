@@ -35,7 +35,7 @@ A template repository for creating [Unfolded Circle Remote Two/3](https://www.un
 
 ### Prerequisites
 
-- Python 3.14 for development and builds (the application declares Python 3.11+)
+- Python 3.14 or newer
 - [uv](https://docs.astral.sh/uv/getting-started/installation/) (latest; CI and Docker also use latest)
 - Docker (optional, for containerized deployment)
 

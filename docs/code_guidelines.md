@@ -2,8 +2,8 @@
 
 - Code line length: 120
 - Use double quotes by default.
-- Ruff, mypy, and pytest settings live in `pyproject.toml` and follow uc-intg-demo.
-- Tool checks target Python 3.11, the minimum supported version; development and builds use Python 3.14.
+- Ruff, ty, and pytest settings live in `pyproject.toml` and follow uc-intg-zwave.
+- Tool checks, development, and builds use Python 3.14, the minimum supported version.
 
 ## Tooling
 
@@ -21,7 +21,7 @@ Run the code checks on a local developer machine:
 
 ```shell
 uv run ruff check intg-template
-uv run mypy
+uv run ty check
 uv run pytest
 ```
 
@@ -29,8 +29,8 @@ When renaming the integration folder, update its paths in `pyproject.toml` too.
 Add tests under `tests/`; pytest adds the integration folder to its import path.
 The template does not yet include a test suite.
 
-Mypy checks function annotations and bodies, including source from the pinned UC
-libraries that lack `py.typed` markers. Annotate new integration code accordingly.
+ty checks the integration source using the configured Python version and import
+paths. Annotate new integration code so type checks remain useful.
 
 ### Format Code
 ```shell
