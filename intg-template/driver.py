@@ -25,14 +25,7 @@ from setup import DeviceSetupFlow
 
 async def main() -> None:
     """Start the Remote Two integration driver."""
-    logging.basicConfig()
-
-    # Configure logging level from environment variable
-    level = os.getenv("UC_LOG_LEVEL", "DEBUG").upper()
-    logging.getLogger("driver").setLevel(level)
-    logging.getLogger("media_player").setLevel(level)
-    logging.getLogger("device").setLevel(level)
-    logging.getLogger("setup_flow").setLevel(level)
+    BaseIntegrationDriver.configure_logging()
 
     # Initialize the integration driver
     # TODO: Add additional entity classes if your device supports them
@@ -50,19 +43,22 @@ async def main() -> None:
         config_class=DeviceConfig,
     )
 
-    # Register all configured devices from config file
-    await driver.register_all_configured_devices()
+    try:
+        # Register all configured devices from config file
+        await driver.register_all_configured_devices()
 
-    # Set up device discovery (optional - remove if not using discovery)
-    # TODO: Update the discovery parameters for your device's discovery protocol
-    discovery = DeviceDiscovery(timeout=1, service_type="_yourdevice._tcp.local.")
-    setup_handler = DeviceSetupFlow.create_handler(driver, discovery=discovery)
+        # Set up device discovery (optional - remove if not using discovery)
+        # TODO: Update the discovery parameters for your device's discovery protocol
+        discovery = DeviceDiscovery(timeout=1, service_type="_yourdevice._tcp.local.")
+        setup_handler = DeviceSetupFlow.create_handler(driver, discovery=discovery)
 
-    # Initialize the API with the driver configuration
-    await driver.api.init("driver.json", setup_handler)
+        # Initialize the API with the driver configuration
+        await driver.api.init("driver.json", setup_handler)
 
-    # Keep the driver running
-    await asyncio.Future()
+        # Keep the driver running
+        await driver.run()
+    finally:
+        await driver.shutdown()
 
 
 if __name__ == "__main__":
