@@ -11,8 +11,6 @@ TODO: Replace "YourDevice" references with your actual device name.
 """
 
 import asyncio
-import logging
-import os
 
 from ucapi_framework import BaseConfigManager, BaseIntegrationDriver, get_config_path
 
